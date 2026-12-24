@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trail Shell Jacket</title>
+  <style>
+    body { font: 1rem/1.6 system-ui, sans-serif; max-width: 36rem;
+      margin: 3rem auto; padding: 0 1rem; color: #17212b; }
+    fieldset { border: 0; padding: 0; margin: 1rem 0; }
+    button { padding: .5rem .9rem; margin: .25rem; border: 1px solid #8b98a5;
+      background: white; border-radius: .25rem; cursor: pointer; }
+    button[aria-pressed="true"] { background: #17212b; color: white; }
+    #variant { padding: 1rem; background: #f1f5f9; border-radius: .5rem; }
+    #variant[aria-busy="true"] { opacity: .6; }
+  </style>
+</head>
+<body>
+  <h1>Trail Shell Jacket</h1>
+  <fieldset id="colors">
+    <legend>Color</legend>
+  </fieldset>
+  <fieldset id="sizes">
+    <legend>Size</legend>
+  </fieldset>
+  <section id="variant" aria-live="polite" aria-busy="false">
+    <div>SKU: <span data-testid="sku"></span></div>
+    <div>Price: <span data-testid="price"></span></div>
+    <div>Availability: <strong data-testid="stock"></strong></div>
+  </section>
+
+  <script>
+    // This deliberately models nine variants, not a real retailer.
+    const inventory = {
+      "Black|S": ["TSJ-BLK-S", 129, true],
+      "Black|M": ["TSJ-BLK-M", 129, false],
+      "Black|L": ["TSJ-BLK-L", 134, true],
+      "Olive|S": ["TSJ-OLV-S", 129, false],
+      "Olive|M": ["TSJ-OLV-M", 129, true],
+      "Olive|L": ["TSJ-OLV-L", 134, false],
+      "Slate|S": ["TSJ-SLT-S", 139, true],
+      "Slate|M": ["TSJ-SLT-M", 139, true],
+      "Slate|L": ["TSJ-SLT-L", 144, false],
+    };
+
+    let color = "Black";
+    let size = "M";
+    let timer;
+    const panel = document.querySelector("#variant");
+    const money = new Intl.NumberFormat("en-US", {
+      style: "currency", currency: "USD"
+    });
+
+    function render() {
+      const key = color + "|" + size;
+      const [sku, price, available] = inventory[key];
+      panel.querySelector('[data-testid="sku"]').textContent = sku;
+      panel.querySelector('[data-testid="price"]').textContent = money.format(price);
+      panel.querySelector('[data-testid="stock"]').textContent =
+        available ? "In stock" : "Out of stock";
+      panel.dataset.variant = key;
+      panel.setAttribute("aria-busy", "false");
+    }
+
+    function select(group, value) {
+      if (group === "colors") color = value;
+      else size = value;
+
+      for (const button of document.querySelectorAll("#colors button, #sizes button")) {
+        const selected = button.parentElement.id === "colors" ? color : size;
+        button.setAttribute("aria-pressed", String(button.textContent === selected));
+      }
+
+      // Pretend the shop is requesting inventory from its backend.
+      clearTimeout(timer);
+      panel.setAttribute("aria-busy", "true");
+      timer = setTimeout(render, 150);
+    }
+
+    for (const [group, values, selected] of [
+      ["colors", ["Black", "Olive", "Slate"], color],
+      ["sizes", ["S", "M", "L"], size],
+    ]) {
+      for (const value of values) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = value;
+        button.setAttribute("aria-pressed", String(value === selected));
+        button.addEventListener("click", () => select(group, value));
+        document.getElementById(group).append(button);
+      }
+    }
+
+    render();
+  </script>
+</body>
+</html>
