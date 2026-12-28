@@ -2,7 +2,7 @@
 
 Monitor the stock status and price of a product's color and size variants using [Playwright](https://playwright.dev/python/) and [Surfsky](https://surfsky.io/). This example records each successful check in a JSON file and prints changes on subsequent runs.
 
-The self-contained demo storefront, Trail Shell Jacket, models nine product variants (3 colors × 3 sizes) with simulated asynchronous updates. It is not a real retailer.
+The self-contained demo storefront, Trail Shell Jacket, models nine product variants (3 colors × 3 sizes) with simulated asynchronous updates. It is not a real retailer. [Open the live demo storefront](https://surfsky-stock-monitor-demo-eunit.vercel.app/).
 
 ## Files
 
@@ -85,17 +85,17 @@ The first run should print `Baseline saved with 9 variants.` Run the command aga
 
 ### Run with Surfsky
 
-A remote browser cannot access your computer's `localhost`. Deploy only the `demo-store/` directory to a static hosting provider such as Netlify or Cloudflare Pages, and copy the public HTTPS URL for the storefront. Do not upload `.env` or the Python project directory to the hosting provider.
+A remote browser cannot access your computer's `localhost`. Use the [hosted demo storefront](https://surfsky-stock-monitor-demo-eunit.vercel.app/) for an initial check without deploying anything. To reproduce the price and availability changes yourself, deploy your own copy of only the `demo-store/` directory to a static hosting provider such as GitHub Pages, Vercel, Netlify, or Cloudflare Pages. Copy your own public HTTPS URL for the storefront. Do not upload `.env` or the Python project directory to the hosting provider.
 
 From your [Surfsky dashboard](https://app.surfsky.io/), obtain your API token and API base URL. In the repository root, create `.env` with these settings:
 
 ```dotenv
 SURFSKY_API_TOKEN=your_api_token
 SURFSKY_API_BASE_URL=https://YOUR_API_HOST
-TARGET_URL=https://YOUR_DEMO_HOST
+TARGET_URL=https://surfsky-stock-monitor-demo-eunit.vercel.app/
 ```
 
-Replace the placeholders using your dashboard and the deployed storefront URL. Never share or commit your token. Installing a local Chromium instance is not required for cloud runs.
+Replace the token and API base URL placeholders using your dashboard. Keep the published demo URL to try the baseline, or replace it with your own deployed storefront URL to simulate changes. Never share or commit your token. Installing a local Chromium instance is not required for cloud runs.
 
 With the virtual environment activated, start the monitor from the repository root:
 
@@ -114,7 +114,7 @@ Open `demo-store/index.html` and change these two entries in the `inventory` obj
 "Olive|M": ["TSJ-OLV-M", 119, true],
 ```
 
-If you are checking the hosted storefront, redeploy the edited `demo-store/` directory to the same HTTPS address. Run the same monitor command again with the same URL and state file. You should see:
+If you are checking your own hosted storefront, redeploy the edited `demo-store/` directory to the same HTTPS address. Use your own deployment for this step; the shared public demo remains a stable baseline. Run the same monitor command again with the same URL and state file. You should see:
 
 ```text
 STOCK: Black / M (TSJ-BLK-M): Out of stock -> In stock
